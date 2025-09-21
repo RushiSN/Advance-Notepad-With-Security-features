@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSN Notes - Advanced Note App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Sakura petals for anime theme -->
+    <div class="sakura-petal" style="left: 10%; animation-delay: 0s;">🌸</div>
+    <div class="sakura-petal" style="left: 20%; animation-delay: 3s;">🌸</div>
+    <div class="sakura-petal" style="left: 30%; animation-delay: 6s;">🌸</div>
+    <div class="sakura-petal" style="left: 40%; animation-delay: 9s;">🌸</div>
+    <div class="sakura-petal" style="left: 50%; animation-delay: 12s;">🌸</div>
+    <div class="sakura-petal" style="left: 60%; animation-delay: 2s;">🌸</div>
+    <div class="sakura-petal" style="left: 70%; animation-delay: 5s;">🌸</div>
+    <div class="sakura-petal" style="left: 80%; animation-delay: 8s;">🌸</div>
+    <div class="sakura-petal" style="left: 90%; animation-delay: 11s;">🌸</div>
+
+    <header>
+        <div class="header-content">
+            <div class="logo">RSN Notes</div>
+            <div class="controls">
+                <button class="btn" onclick="showNewNoteModal()">➕ New Note</button>
+                <button class="btn hidden-notes-btn" onclick="accessHiddenNotes()">🔒 Hidden Notes</button>
+                <button class="btn btn-secondary" onclick="exportNotes()">📥 Export</button>
+                <label class="btn btn-secondary" style="margin: 0;">
+                    📤 Import
+                    <input type="file" accept=".json,.txt" onchange="importNotes(event)" style="display: none;">
+                </label>
+                <div class="theme-toggle">
+                    <button class="theme-btn" onclick="setTheme('light')" title="Light">☀️</button>
+                    <button class="theme-btn" onclick="setTheme('dark')" title="Dark">🌙</button>
+                    <button class="theme-btn" onclick="setTheme('anime')" title="Anime">🌸</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="stats-container">
+            <div class="stat-item">
+                <span class="stat-icon">📝</span>
+                <span>Total Notes: <span class="stat-value" id="totalNotes">0</span></span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">📌</span>
+                <span>Pinned: <span class="stat-value" id="pinnedNotes">0</span></span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">🔒</span>
+                <span>Hidden: <span class="stat-value" id="hiddenNotes">0</span></span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">🏷️</span>
+                <span>Tags: <span class="stat-value" id="totalTags">0</span></span>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search notes..."
+                oninput="searchNotes(this.value)">
+            <select class="search-input" style="max-width: 200px;" id="sectionFilter"
+                onchange="filterBySection(this.value)">
+                <option value="regular">Regular Notes</option>
+                <option value="trash">Trash Bin</option>
+            </select>
+        </div>
+
+        <div class="tag-filter" id="tagFilter"></div>
+
+        <div class="notes-grid" id="notesGrid"></div>
+
+        <div class="trash-section" id="trashSection" style="display: none;">
+            <h2 style="margin-bottom: 20px;">🗑️ Trash Bin</h2>
+            <button class="btn btn-danger" onclick="emptyTrash()">Empty Trash</button>
+            <div class="notes-grid" id="trashGrid" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- New Note Modal -->
+    <div id="noteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Create New Note</div>
+            <div class="form-group">
+                <label class="form-label">Title</label>
+                <input type="text" class="form-input" id="noteTitle" placeholder="Enter note title...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Content (Markdown supported)</label>
+                <textarea class="form-textarea" id="noteContent"
+                    placeholder="Write your note... (Markdown supported)"></textarea>
+                <div id="markdownPreview" class="markdown-preview" style="display: none;"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Tags (comma separated)</label>
+                <input type="text" class="form-input" id="noteTags" placeholder="work, personal, ideas...">
+            </div>
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="noteHidden">
+                    <span>Make this a hidden note</span>
+                </label>
+            </div>
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="notePinned">
+                    <span>Pin this note</span>
+                </label>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="saveNewNote()">Save Note</button>
+                <button class="btn btn-secondary" onclick="togglePreview()">Preview</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="passwordModalTitle">Enter Password</div>
+            <div class="form-group">
+                <label class="form-label" id="passwordLabel">Password</label>
+                <input type="password" class="password-input" id="passwordInput" placeholder="Enter password..."
+                    onkeypress="if(event.key === 'Enter') submitPassword()">
+            </div>
+            <div id="passwordError" style="color: var(--danger); margin-bottom: 10px; display: none;">Incorrect
+                password!</div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="submitPassword()">Submit</button>
+                <button class="btn btn-secondary" onclick="closePasswordModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
